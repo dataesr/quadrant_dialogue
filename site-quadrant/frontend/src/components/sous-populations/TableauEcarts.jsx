@@ -118,7 +118,12 @@ function construireBarre(groupeKey, bloc, seuil) {
   }));
 }
 
-function CelluleTaux({ taux, ecart, estReference }) {
+// `indisponible` : indicateur non diffusé pour toute la période (≠ « n.s. »,
+// qui signale un effectif sous le seuil).
+function CelluleTaux({ taux, ecart, estReference, indisponible = false }) {
+  if (indisponible) {
+    return <td className="cellule-taux cellule-ns" title="Non disponible pour cette période">—</td>;
+  }
   if (taux == null) return <td className="cellule-taux cellule-ns">n.s.</td>;
   if (estReference) return <td className="cellule-taux cellule-reference">{formatPct(taux)}</td>;
   const bucket = ecart != null ? bucketEcart(ecart) : 'neutre';
@@ -142,14 +147,19 @@ function CelluleEffectif({ nb, present }) {
   return <td className="cellule-effectif">{nb.toLocaleString('fr-FR')}</td>;
 }
 
-function LigneSousPop({ sp }) {
+function LigneSousPop({ sp, nonSalIndisponible }) {
   return (
     <tr className={sp.croisement ? 'ligne-croisement' : undefined}>
       <th scope="row">{sp.libelle}</th>
       <CelluleEffectif nb={sp.nb_etudiants} present={sp.present} />
       <CelluleEffectif nb={sp.nb_sortants} present={sp.present} />
       {COLONNES_EMPLOI.map((c) => (
-        <CelluleTaux key={c.cle} taux={sp[c.cle]} ecart={sp[c.ecart]} />
+        <CelluleTaux
+          key={c.cle}
+          taux={sp[c.cle]}
+          ecart={sp[c.ecart]}
+          indisponible={nonSalIndisponible && c.cle === 'taux_emploi_non_sal'}
+        />
       ))}
       <CelluleTaux taux={sp.taux_poursuivants} ecart={sp.ecart_taux_poursuivants} />
     </tr>
@@ -174,6 +184,7 @@ export default function TableauEcarts({
 
   if (!bloc) return null;
   const reference = bloc.reference;
+  const nonSalIndisponible = bloc.emploi_non_sal_disponible === false;
   const parId = (id) => (bloc.sous_populations || []).find((s) => s.id === id);
 
   return (
@@ -222,7 +233,12 @@ export default function TableauEcarts({
                 <CelluleEffectif nb={reference.nb_etudiants} present />
                 <CelluleEffectif nb={reference.nb_sortants} present />
                 {COLONNES_EMPLOI.map((c) => (
-                  <CelluleTaux key={c.cle} taux={reference[c.cle]} estReference />
+                  <CelluleTaux
+                    key={c.cle}
+                    taux={reference[c.cle]}
+                    estReference
+                    indisponible={nonSalIndisponible && c.cle === 'taux_emploi_non_sal'}
+                  />
                 ))}
                 <CelluleTaux taux={reference.taux_poursuivants} estReference />
               </tr>
@@ -238,6 +254,7 @@ export default function TableauEcarts({
                   titre={groupe.titre}
                   segments={segments}
                   sousPops={sousPops}
+                  nonSalIndisponible={nonSalIndisponible}
                   onHoverSeg={handleHoverSeg}
                   onLeaveSeg={handleLeaveSeg}
                 />
@@ -266,7 +283,7 @@ function LigneRappelEntete() {
   );
 }
 
-function ImpactGroupe({ titre, segments, sousPops, onHoverSeg, onLeaveSeg }) {
+function ImpactGroupe({ titre, segments, sousPops, nonSalIndisponible, onHoverSeg, onLeaveSeg }) {
   return (
     <>
       <tr className="ligne-impact">
@@ -303,7 +320,7 @@ function ImpactGroupe({ titre, segments, sousPops, onHoverSeg, onLeaveSeg }) {
       </tr>
       <LigneRappelEntete />
       {sousPops.map((sp) => (
-        <LigneSousPop key={sp.id} sp={sp} />
+        <LigneSousPop key={sp.id} sp={sp} nonSalIndisponible={nonSalIndisponible} />
       ))}
     </>
   );

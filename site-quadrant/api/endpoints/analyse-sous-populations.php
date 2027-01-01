@@ -402,7 +402,19 @@ foreach ($dureesDisponibles as $d) {
         ];
     }
 
+    // Emploi non salarié : NULL en BDD sur toute la durée quand l'année
+    // d'observation est hors période de diffusion (2021-2024). Distingue
+    // côté UI « non disponible » (—) de « sous le seuil » (n.s.).
+    $nonSalDisponible = false;
+    foreach ($index as $ligne) {
+        if ($ligne['nb_sortants_emploi_non_sal'] !== null) {
+            $nonSalDisponible = true;
+            break;
+        }
+    }
+
     $donneesParDuree[$d] = [
+        'emploi_non_sal_disponible' => $nonSalDisponible,
         'reference'        => $reference,
         'sous_populations' => $sousPopulations,
         'sankey'           => construireSankey($index, $seuil),
@@ -531,7 +543,8 @@ function construireIndicateurs(?array $row, int $seuil): array
     $nbPours     = $row['nb_poursuivants'] !== null ? (int)$row['nb_poursuivants'] : 0;
     $nbSortants  = $row['nb_sortants']     !== null ? (int)$row['nb_sortants']     : 0;
     $nbSalFr     = $row['nb_sortants_emploi_sal_fr']  !== null ? (int)$row['nb_sortants_emploi_sal_fr']  : 0;
-    $nbNonSal    = $row['nb_sortants_emploi_non_sal'] !== null ? (int)$row['nb_sortants_emploi_non_sal'] : 0;
+    // NULL = indicateur non disponible pour cette période, à ne pas confondre avec 0.
+    $nbNonSal    = $row['nb_sortants_emploi_non_sal'] !== null ? (int)$row['nb_sortants_emploi_non_sal'] : null;
     $nbStable    = $row['nb_sortants_emploi_stable']  !== null ? (int)$row['nb_sortants_emploi_stable']  : 0;
 
     $diffusableEntrants = $nbEtudiants >= $seuil;
@@ -544,7 +557,7 @@ function construireIndicateurs(?array $row, int $seuil): array
         'nb_sortants'        => $nbSortants,
         'taux_poursuivants'  => $diffusableEntrants && $nbEtudiants > 0 ? round($nbPours / $nbEtudiants, 3) : null,
         'taux_emploi_sal_fr' => $diffusableSortants && $nbSortants > 0 ? round($nbSalFr / $nbSortants, 3) : null,
-        'taux_emploi_non_sal' => $diffusableSortants && $nbSortants > 0 ? round($nbNonSal / $nbSortants, 3) : null,
+        'taux_emploi_non_sal' => $nbNonSal !== null && $diffusableSortants && $nbSortants > 0 ? round($nbNonSal / $nbSortants, 3) : null,
         'taux_emploi_stable' => $diffusableSalFr && $nbSalFr > 0 ? round(min($nbStable, $nbSalFr) / $nbSalFr, 3) : null,
         'diffusable'         => $diffusableEntrants,
     ];
@@ -822,7 +835,9 @@ function construireSankey(array $index, int $seuil): array
  * cas d'incohérence source traité comme « absente », cf. brief 14.5).
  *
  * nb_sortants_autres = nb_sortants − sal_fr − non_sal (complément à 100 %
- * des sortants : chômage, inactivité, etc.).
+ * des sortants : chômage, inactivité, etc.). Quand l'emploi non salarié
+ * n'est pas disponible (NULL en BDD), nb_sortants_emploi_non_sal est
+ * renvoyé à null et ces personnes restent comptées dans « autres ».
  */
 function sankeyPop(array $index, array $def): ?array
 {
@@ -840,6 +855,7 @@ function sankeyPop(array $index, array $def): ?array
         foreach ($champs as $c) {
             $vals[$c] = $row[$c] !== null ? (int)$row[$c] : 0;
         }
+        $nonSalConnu = $row['nb_sortants_emploi_non_sal'] !== null;
     } else {
         [$baseK, $subK] = $def['diff'];
         $baseRow = $index[cleSousPopulation(...$baseK)] ?? null;
@@ -860,6 +876,8 @@ function sankeyPop(array $index, array $def): ?array
             $s = $subRow[$c]  !== null ? (int)$subRow[$c]  : 0;
             $vals[$c] = max(0, $b - $s);
         }
+        $nonSalConnu = $baseRow['nb_sortants_emploi_non_sal'] !== null
+            && $subRow['nb_sortants_emploi_non_sal'] !== null;
     }
 
     $autres = max(
@@ -874,7 +892,7 @@ function sankeyPop(array $index, array $def): ?array
         'nb_poursuivants'            => $vals['nb_poursuivants'],
         'nb_sortants'                => $vals['nb_sortants'],
         'nb_sortants_emploi_sal_fr'  => $vals['nb_sortants_emploi_sal_fr'],
-        'nb_sortants_emploi_non_sal' => $vals['nb_sortants_emploi_non_sal'],
+        'nb_sortants_emploi_non_sal' => $nonSalConnu ? $vals['nb_sortants_emploi_non_sal'] : null,
         'nb_sortants_autres'         => $autres,
     ];
 }

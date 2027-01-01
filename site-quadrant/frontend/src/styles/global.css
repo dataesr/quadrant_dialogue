@@ -2052,6 +2052,7 @@ body.exporting .note-calcul-agregats {
   color: #333;
   padding-top: 0.25rem;
 }
+.sankey-note { font-size: 0.82rem; color: #666; margin: 0.5rem 0 0; }
 .sankey-legende-item { display: inline-flex; align-items: center; gap: 0.4rem; }
 .sankey-legende-item .puce {
   display: inline-block;

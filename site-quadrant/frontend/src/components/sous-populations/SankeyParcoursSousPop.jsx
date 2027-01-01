@@ -398,6 +398,13 @@ export default function SankeyParcoursSousPop({
               </span>
             ))}
           </div>
+          {/* null (≠ 0) = indicateur non diffusé pour cette période */}
+          {graphe.pops.some((p) => p.nb_sortants_emploi_non_sal === null) && (
+            <p className="sankey-note">
+              L&apos;emploi non salarié n&apos;est pas disponible pour cette période :
+              les personnes concernées sont comptées dans « Autres situations ».
+            </p>
+          )}
         </>
       )}
 
