@@ -180,6 +180,7 @@ if ($millesime !== '') {
         FROM stats_quadrant
         WHERE formation = :formation
           AND millesime = :millesime
+          AND numerateur IS NOT NULL
     ");
     $stmt->execute([
         ':formation' => $formation,

@@ -302,6 +302,12 @@ $whereCommun = implode(' AND ', $conditions);
 // 4. Requête principale
 // =============================================================================
 //
+// Un numérateur NULL = indicateur non disponible (emploi non salarié hors
+// situations 2021-2024, cadres non renseignés) : la ligne est écartée, son
+// dénominateur compris, pour ne pas produire un faux taux de 0 %. Les
+// numérateurs peuvent être décimaux (Part de cadres) : taux calculés sur la
+// valeur exacte, effectifs arrondis à l'unité dans la réponse.
+//
 // Deux stratégies selon ce que représente une bulle :
 //
 //  - Bulle = une mention (vue Mentions, ou Positionnement filtré sur une
@@ -341,6 +347,7 @@ if ($vue === 'etablissements' && $mention === '') {
         WHERE $whereCommun
           AND m1.indicateur = :ind
           AND m1.date_inser = :date
+          AND m1.numerateur IS NOT NULL
     ";
     $stmt = Database::get()->prepare($sqlAxe);
 
@@ -378,6 +385,8 @@ if ($vue === 'etablissements' && $mention === '') {
           AND m1.date_inser = :date1
           AND m2.indicateur = :var2
           AND m2.date_inser = :date2
+          AND m1.numerateur IS NOT NULL
+          AND m2.numerateur IS NOT NULL
     ";
     $stmt = Database::get()->prepare($sql);
     $stmt->execute(array_merge($params, [
@@ -429,8 +438,8 @@ foreach ($pointsBrutsPrec as $p) {
     }
     $cle = $vue === 'mentions' ? $p['diplom'] : $p['id_paysage'];
     $coordsPrecParCle[$cle] = [
-        'x' => round((int)$p['num_x'] / $denomXPrec, 4),
-        'y' => round((int)$p['num_y'] / $denomYPrec, 4),
+        'x' => round((float)$p['num_x'] / $denomXPrec, 4),
+        'y' => round((float)$p['num_y'] / $denomYPrec, 4),
     ];
 }
 
@@ -456,8 +465,8 @@ foreach ($pointsBruts as $p) {
         continue; // impossible de calculer le taux
     }
 
-    $x = (int)$p['num_x'] / $denomX;
-    $y = (int)$p['num_y'] / $denomY;
+    $x = (float)$p['num_x'] / $denomX;
+    $y = (float)$p['num_y'] / $denomY;
 
     // Tous les points calculables servent au calcul de référence
     $pointsCalculables[] = ['x' => $x, 'y' => $y];
@@ -572,10 +581,10 @@ foreach ($pointsBruts as $p) {
         // (toute bulle non diffusable a été écartée par le `continue`).
         // num/taux peuvent donc être exposés sans test supplémentaire.
         if ($vue === 'mentions') {
-            $numX = (int)$p['num_x'];
-            $numY = (int)$p['num_y'];
-            $bulle['numerateur_x'] = $numX;
-            $bulle['numerateur_y'] = $numY;
+            $numX = (float)$p['num_x'];
+            $numY = (float)$p['num_y'];
+            $bulle['numerateur_x'] = (int)round($numX);
+            $bulle['numerateur_y'] = (int)round($numY);
             $bulle['taux_x']       = round($numX / $denomX * 100, 1);
             $bulle['taux_y']       = round($numY / $denomY * 100, 1);
 
@@ -676,9 +685,9 @@ if ($vue === 'mentions') {
     $sumNumYEtab   = 0;
     $sumDenomYEtab = 0;
     foreach ($pointsBruts as $p) {
-        $sumNumXEtab   += (int)$p['num_x'];
+        $sumNumXEtab   += (float)$p['num_x'];
         $sumDenomXEtab += (int)$p['denom_x'];
-        $sumNumYEtab   += (int)$p['num_y'];
+        $sumNumYEtab   += (float)$p['num_y'];
         $sumDenomYEtab += (int)$p['denom_y'];
     }
 
@@ -967,9 +976,9 @@ function agregerLignesParVue(
         // → on retient la première valeur renseignée rencontrée.
         $parEtab[$uai]['population_x'] ??= $l['population_x'];
         $parEtab[$uai]['population_y'] ??= $l['population_y'];
-        $parEtab[$uai]['num_x']   += (int)$l['num_x'];
+        $parEtab[$uai]['num_x']   += (float)$l['num_x'];
         $parEtab[$uai]['denom_x'] += (int)$l['denom_x'];
-        $parEtab[$uai]['num_y']   += (int)$l['num_y'];
+        $parEtab[$uai]['num_y']   += (float)$l['num_y'];
         $parEtab[$uai]['denom_y'] += (int)$l['denom_y'];
     }
     return array_values($parEtab);
@@ -990,7 +999,7 @@ function agregerLignesParVue(
  * vue=mentions. Si un jour vue=etablissements exposait une moyenne
  * nationale, le filtre devrait être réintroduit côté appelant.
  *
- * Retourne [sumNumX, sumDenomX, sumNumY, sumDenomY] — entiers.
+ * Retourne [sumNumX, sumDenomX, sumNumY, sumDenomY].
  */
 function calculerSommesNationales(
     string $formation, string $millesime, string $var1, string $var2,
@@ -1004,6 +1013,8 @@ function calculerSommesNationales(
         'm1.date_inser = :date1',
         'm2.indicateur = :var2',
         'm2.date_inser = :date2',
+        'm1.numerateur IS NOT NULL',
+        'm2.numerateur IS NOT NULL',
     ];
     $params = [
         ':formation' => $formation,
@@ -1042,9 +1053,9 @@ function calculerSommesNationales(
     $row = $stmt->fetch();
 
     return [
-        (int)($row['sum_num_x']   ?? 0),
+        (float)($row['sum_num_x']   ?? 0),
         (int)($row['sum_denom_x'] ?? 0),
-        (int)($row['sum_num_y']   ?? 0),
+        (float)($row['sum_num_y']   ?? 0),
         (int)($row['sum_denom_y'] ?? 0),
     ];
 }
@@ -1081,6 +1092,8 @@ function calculerMedianesNationales(
         'm1.date_inser = :date1',
         'm2.indicateur = :var2',
         'm2.date_inser = :date2',
+        'm1.numerateur IS NOT NULL',
+        'm2.numerateur IS NOT NULL',
     ];
     $params = [
         ':formation' => $formation,
@@ -1132,8 +1145,8 @@ function calculerMedianesNationales(
         if ($dx <= 0 || $dy <= 0) {
             continue;
         }
-        $xs[] = (int)$row['num_x'] / $dx;
-        $ys[] = (int)$row['num_y'] / $dy;
+        $xs[] = (float)$row['num_x'] / $dx;
+        $ys[] = (float)$row['num_y'] / $dy;
     }
 
     if (empty($xs)) {
@@ -1271,10 +1284,10 @@ function calculerMentionsNonRepresentees(
             m.diplom,
             MAX(m.libelle_intitule) AS libelle,
             MAX(CASE WHEN m.indicateur = :var1_num   AND m.date_inser = :date1_num   THEN m.numerateur   END) AS num_x,
-            MAX(CASE WHEN m.indicateur = :var1_denom AND m.date_inser = :date1_denom THEN m.denominateur END) AS denom_x,
+            MAX(CASE WHEN m.indicateur = :var1_denom AND m.date_inser = :date1_denom AND m.numerateur IS NOT NULL THEN m.denominateur END) AS denom_x,
             MAX(CASE WHEN m.indicateur = :var1_pop   AND m.date_inser = :date1_pop   THEN m.population   END) AS population_x,
             MAX(CASE WHEN m.indicateur = :var2_num   AND m.date_inser = :date2_num   THEN m.numerateur   END) AS num_y,
-            MAX(CASE WHEN m.indicateur = :var2_denom AND m.date_inser = :date2_denom THEN m.denominateur END) AS denom_y,
+            MAX(CASE WHEN m.indicateur = :var2_denom AND m.date_inser = :date2_denom AND m.numerateur IS NOT NULL THEN m.denominateur END) AS denom_y,
             MAX(CASE WHEN m.indicateur = :var2_pop   AND m.date_inser = :date2_pop   THEN m.population   END) AS population_y
         FROM stats_quadrant m
         WHERE $whereClause
@@ -1330,13 +1343,13 @@ function calculerMentionsNonRepresentees(
         $popY = ($m['population_y'] ?? '') !== '' ? (string)$m['population_y'] : null;
 
         if ($denomX !== null && $denomX >= Diffusion::SEUIL_DIFFUSION) {
-            $numX = (int)$m['num_x'];
+            $numX = (float)$m['num_x'];
             $resultat['x']            = round($numX / $denomX, 4);
             $resultat['denom_x']      = $denomX;
             $resultat['population_x'] = $popX;
         }
         if ($denomY !== null && $denomY >= Diffusion::SEUIL_DIFFUSION) {
-            $numY = (int)$m['num_y'];
+            $numY = (float)$m['num_y'];
             $resultat['y']            = round($numY / $denomY, 4);
             $resultat['denom_y']      = $denomY;
             $resultat['population_y'] = $popY;

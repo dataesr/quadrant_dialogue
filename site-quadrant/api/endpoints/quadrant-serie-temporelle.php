@@ -327,11 +327,11 @@ if ($vue === 'mentions') {
         $natTauxX = []; $natTauxY = [];
         foreach ($lignes as $l) {
             $dnx = (int)$l['denom_x']; $dny = (int)$l['denom_y'];
-            $snx += (int)$l['num_x']; $sdx += $dnx;
-            $sny += (int)$l['num_y']; $sdy += $dny;
+            $snx += (float)$l['num_x']; $sdx += $dnx;
+            $sny += (float)$l['num_y']; $sdy += $dny;
             if ($dnx >= Diffusion::SEUIL_FIABILITE && $dny >= Diffusion::SEUIL_FIABILITE) {
-                $natTauxX[] = (int)$l['num_x'] / $dnx;
-                $natTauxY[] = (int)$l['num_y'] / $dny;
+                $natTauxX[] = (float)$l['num_x'] / $dnx;
+                $natTauxY[] = (float)$l['num_y'] / $dny;
             }
         }
 
@@ -513,6 +513,7 @@ function trouverMillesimesCommuns(
         WHERE formation = :formation
           AND indicateur = :indicateur
           AND date_inser = :date_inser
+          AND numerateur IS NOT NULL
     ");
     $stmt->execute([':formation' => $formation, ':indicateur' => $var1, ':date_inser' => $date1]);
     $m1 = array_column($stmt->fetchAll(), 'millesime');
@@ -595,6 +596,7 @@ function fetcherLignesPourVariables(
         FROM stats_quadrant
         WHERE $whereCommun
           AND indicateur = :ind AND date_inser = :date
+          AND numerateur IS NOT NULL
     ";
     $sqlY = "
         SELECT millesime, diplom, id_paysage,
@@ -607,6 +609,7 @@ function fetcherLignesPourVariables(
         FROM stats_quadrant
         WHERE $whereCommun
           AND indicateur = :ind AND date_inser = :date
+          AND numerateur IS NOT NULL
     ";
 
     $stmt = $pdo->prepare($sqlX);
@@ -685,9 +688,9 @@ function agregerParEtablissement(array $lignes): array
         }
         $parEtab[$uai]['population_x'] ??= $l['population_x'] ?? null;
         $parEtab[$uai]['population_y'] ??= $l['population_y'] ?? null;
-        $parEtab[$uai]['num_x']   += (int)$l['num_x'];
+        $parEtab[$uai]['num_x']   += (float)$l['num_x'];
         $parEtab[$uai]['denom_x'] += (int)$l['denom_x'];
-        $parEtab[$uai]['num_y']   += (int)$l['num_y'];
+        $parEtab[$uai]['num_y']   += (float)$l['num_y'];
         $parEtab[$uai]['denom_y'] += (int)$l['denom_y'];
     }
     return array_values($parEtab);
@@ -711,8 +714,8 @@ function construireBulles(
         // Seuil systématique
         if ($denomX < $seuil || $denomY < $seuil) continue;
 
-        $x = (int)$p['num_x'] / $denomX;
-        $y = (int)$p['num_y'] / $denomY;
+        $x = (float)$p['num_x'] / $denomX;
+        $y = (float)$p['num_y'] / $denomY;
         $pointsCalculables[] = ['x' => $x, 'y' => $y];
 
         if ($representativite === 'representatif'
@@ -807,8 +810,8 @@ function calculerAxes(string $vue, array $pointsCalculables, array $pointsBruts)
         }
         $snx = 0; $sdx = 0; $sny = 0; $sdy = 0;
         foreach ($pointsBruts as $p) {
-            $snx += (int)$p['num_x']; $sdx += (int)$p['denom_x'];
-            $sny += (int)$p['num_y']; $sdy += (int)$p['denom_y'];
+            $snx += (float)$p['num_x']; $sdx += (int)$p['denom_x'];
+            $sny += (float)$p['num_y']; $sdy += (int)$p['denom_y'];
         }
         return [
             'mediane_etab_x'      => $medX,
@@ -831,8 +834,8 @@ function calculerAxes(string $vue, array $pointsCalculables, array $pointsBruts)
     }
     $snx = 0; $sdx = 0; $sny = 0; $sdy = 0;
     foreach ($pointsBruts as $p) {
-        $snx += (int)$p['num_x']; $sdx += (int)$p['denom_x'];
-        $sny += (int)$p['num_y']; $sdy += (int)$p['denom_y'];
+        $snx += (float)$p['num_x']; $sdx += (int)$p['denom_x'];
+        $sny += (float)$p['num_y']; $sdy += (int)$p['denom_y'];
     }
     if ($sdx > 0) $moyX = round($snx / $sdx, 4);
     if ($sdy > 0) $moyY = round($sny / $sdy, 4);

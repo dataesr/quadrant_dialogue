@@ -522,7 +522,7 @@ function chargerDonneesBrutes(
                 indicateur,
                 date_inser,
                 SUM(numerateur)   AS numerateur,
-                SUM(denominateur) AS denominateur
+                SUM(CASE WHEN numerateur IS NOT NULL THEN denominateur END) AS denominateur
             FROM stats_quadrant
             WHERE $where
             GROUP BY millesime, indicateur, date_inser
@@ -649,14 +649,17 @@ function normaliserDonnees(array $canonique, array $rowsBdd, int $seuil = null):
 
         $r     = $index[$cle];
         $denom = $r['denominateur'] !== null ? (int)$r['denominateur'] : null;
-        $num   = $r['numerateur']   !== null ? (int)$r['numerateur']   : null;
+        $num   = $r['numerateur']   !== null ? (float)$r['numerateur'] : null;
 
-        if ($denom === null || $denom <= 0) {
+        if ($num === null || $denom === null || $denom <= 0) {
+            // Numérateur NULL : indicateur non disponible pour cette période
+            // (emploi non salarié hors situations 2021-2024). Même traitement
+            // que la cohorte non observable ci-dessous.
+            //
             // Cas « cohorte non observable ». Motif source SIES vérifié
             // empiriquement (~11 000 lignes en BDD) : encodage TOUJOURS
             // sous la forme `numerateur=0, denominateur=0` — jamais de
-            // num != 0 quand denom=0 (mathématiquement impossible), et
-            // jamais NULL côté num ou denom non plus. Ce motif désigne
+            // num != 0 quand denom=0 (mathématiquement impossible). Ce motif désigne
             // les tuples (mention, indicateur, millésime) non mesurables
             // au moment de la collecte — un « Taux de réussite en 4 ans »
             // sur une cohorte trop récente, un « emploi à 30 mois » dont
@@ -696,9 +699,11 @@ function normaliserDonnees(array $canonique, array $rowsBdd, int $seuil = null):
         $resultat[] = [
             'indicateur'   => $tuple['indicateur'],
             'date_inser'   => $tuple['date_inser'],
-            'numerateur'   => $num,
+            // Effectif arrondi à l'unité (décimal pour la Part de cadres) ;
+            // le taux est calculé sur la valeur exacte.
+            'numerateur'   => (int)round($num),
             'denominateur' => $denom,
-            'taux'         => $num !== null ? round($num / $denom * 100, 1) : null,
+            'taux'         => round($num / $denom * 100, 1),
         ];
     }
 
