@@ -31,7 +31,8 @@
  * Diffusion : le flag `diffusable` masque (taux à null) les valeurs dont
  * l'effectif est sous le seuil configuré (`analyse_sous_populations.seuil`,
  * 20 par défaut) — sur nb_etudiants pour le Taux de poursuivants, sur
- * nb_sortants pour les taux d'emploi. L'endpoint REFUSE de répondre (500)
+ * nb_sortants pour les taux d'emploi salarié / non salarié, sur
+ * nb_sortants_emploi_sal_fr pour l'emploi stable. L'endpoint REFUSE de répondre (500)
  * si le seuil n'est pas configuré (garde-fou cohérent avec la Phase 11).
  *
  * Codes d'erreur :
@@ -499,8 +500,13 @@ function cleSousPopulation(string $od, string $genre, string $nat, string $reg):
  *
  *  - taux_poursuivants  = nb_poursuivants / nb_etudiants (masqué si
  *    nb_etudiants < seuil)
- *  - taux_emploi_*      = nb_sortants_emploi_* / nb_sortants (masqué si
- *    nb_sortants < seuil)
+ *  - taux_emploi_sal_fr / taux_emploi_non_sal = nb_sortants_emploi_* /
+ *    nb_sortants (masqués si nb_sortants < seuil)
+ *  - taux_emploi_stable = nb_sortants_emploi_stable /
+ *    nb_sortants_emploi_sal_fr (masqué si nb_sortants_emploi_sal_fr <
+ *    seuil) — dénominateur aligné sur la livraison InserSup de déc. 2026.
+ *    Numérateur plafonné au dénominateur, comme dans stats_quadrant : il
+ *    peut inclure des non-salariés et dépasser l'effectif salarié.
  *  - diffusable         = nb_etudiants >= seuil (drapeau d'ensemble de
  *    la ligne, centré entrants)
  *
@@ -530,6 +536,7 @@ function construireIndicateurs(?array $row, int $seuil): array
 
     $diffusableEntrants = $nbEtudiants >= $seuil;
     $diffusableSortants = $nbSortants  >= $seuil;
+    $diffusableSalFr    = $nbSalFr     >= $seuil;
 
     return [
         'nb_etudiants'       => $nbEtudiants,
@@ -538,7 +545,7 @@ function construireIndicateurs(?array $row, int $seuil): array
         'taux_poursuivants'  => $diffusableEntrants && $nbEtudiants > 0 ? round($nbPours / $nbEtudiants, 3) : null,
         'taux_emploi_sal_fr' => $diffusableSortants && $nbSortants > 0 ? round($nbSalFr / $nbSortants, 3) : null,
         'taux_emploi_non_sal' => $diffusableSortants && $nbSortants > 0 ? round($nbNonSal / $nbSortants, 3) : null,
-        'taux_emploi_stable' => $diffusableSortants && $nbSortants > 0 ? round($nbStable / $nbSortants, 3) : null,
+        'taux_emploi_stable' => $diffusableSalFr && $nbSalFr > 0 ? round(min($nbStable, $nbSalFr) / $nbSalFr, 3) : null,
         'diffusable'         => $diffusableEntrants,
     ];
 }

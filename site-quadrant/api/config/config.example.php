@@ -143,7 +143,8 @@ return [
     // masquée (« n.s. » côté UI). Appliqué sur `nb_etudiants` pour les
     // indicateurs centrés entrants (Taux de poursuivants) et sur
     // `nb_sortants` pour les indicateurs centrés sortants (Taux emploi
-    // salarié FR / non salarié / stable). 20 par défaut, cohérent avec
+    // salarié FR / non salarié), sur `nb_sortants_emploi_sal_fr` pour
+    // le Taux emploi stable. 20 par défaut, cohérent avec
     // le seuil d'export.
     //
     // L'endpoint /api/analyse-sous-populations REFUSE de répondre (500
