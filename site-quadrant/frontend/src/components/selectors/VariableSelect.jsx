@@ -20,6 +20,7 @@
 //                de suffixe (population non disponible ou indicateur
 //                agnostique).
 
+import { libelleIndicateur } from '../../utils/libelleAxe.js';
 import IndicateurTooltip from '../IndicateurTooltip.jsx';
 
 const LABEL_AXE = { X: 'Axe horizontal', Y: 'Axe vertical' };
@@ -75,7 +76,7 @@ export default function VariableSelect({
               disabled={indispo}
               title={indispo ? 'Non disponible pour ce millésime' : undefined}
             >
-              {opt.libelle}{indispo ? ' (non disponible)' : ''}
+              {libelleIndicateur(opt.libelle)}{indispo ? ' (non disponible)' : ''}
             </option>
           );
         })}

@@ -1,3 +1,4 @@
+import { formatLibelle, libelleIndicateur } from '../utils/libelleAxe.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { useQuadrant } from '../hooks/useQuadrant.js';
@@ -492,7 +493,7 @@ function CardIndicateur({
     () => trouverLignePrecedente(historique, indicateurName, dateInser, millesimeCourant),
     [historique, indicateurName, dateInser, millesimeCourant]
   );
-  const libelle = formatLibelleIndicateur(indicateurName, dateInser);
+  const libelle = formatLibelle(indicateurName, dateInser);
   const serie = useMemo(
     () => extraireSerie(historique, indicateurName, dateInser),
     [historique, indicateurName, dateInser]
@@ -559,7 +560,7 @@ function CardIndicateur({
         <MiniGrapheEvolution
           serie={serie}
           millesimeCourant={millesimeCourant}
-          indicateurName={indicateurName}
+          indicateurName={libelleIndicateur(indicateurName)}
           showTitle={false}
         />
       </div>
@@ -801,7 +802,7 @@ function SectionAutresIndicateurs({
         return (
           <GrapheMultiCourbes
             key={nom}
-            titre={nom}
+            titre={libelleIndicateur(nom)}
             variantes={variantes}
             parVariante={parVariante}
             millesimeCourant={millesimeCourant}
@@ -907,12 +908,6 @@ function resoudreMentionLibelle(diplom, mentions) {
   if (!diplom) return null;
   const trouve = (mentions || []).find((m) => m.code === diplom);
   return trouve?.libelle || diplom;
-}
-
-function formatLibelleIndicateur(variable, dateInser) {
-  if (!variable) return '';
-  if (!dateInser) return variable;
-  return `${variable} (${dateInser} mois)`;
 }
 
 function trouverLigneCourante(donneesCourantes, indicateur, dateInser) {

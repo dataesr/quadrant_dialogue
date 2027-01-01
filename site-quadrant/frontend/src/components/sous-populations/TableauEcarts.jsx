@@ -21,7 +21,7 @@ import IndicateurTooltip from '../IndicateurTooltip.jsx';
 const COLONNES_EMPLOI = [
   { cle: 'taux_emploi_sal_fr',  ecart: 'ecart_taux_emploi_sal_fr',  libelle: 'Taux emploi sal. FR',  indicateur: 'Taux sortants en emploi salarié en France' },
   { cle: 'taux_emploi_non_sal', ecart: 'ecart_taux_emploi_non_sal', libelle: 'Taux emploi non sal.', indicateur: 'Taux sortants en emploi non salarié' },
-  { cle: 'taux_emploi_stable',  ecart: 'ecart_taux_emploi_stable',  libelle: 'Taux emploi stable',  indicateur: 'Taux sortants en emploi stable' },
+  { cle: 'taux_emploi_stable',  ecart: 'ecart_taux_emploi_stable',  libelle: 'Part emplois stables', indicateur: 'Taux sortants en emploi stable' },
   { cle: 'part_cadres',         ecart: 'ecart_part_cadres',         libelle: 'Part de cadres',      indicateur: 'Part de cadres' },
 ];
 const INDICATEUR_POURSUIVANTS = 'Taux de poursuivants';

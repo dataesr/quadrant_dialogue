@@ -1,3 +1,4 @@
+import { formatLibelle } from '../utils/libelleAxe.js';
 import { useMemo } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { useQuadrant } from '../hooks/useQuadrant.js';
@@ -404,10 +405,4 @@ function distanceAuPointIdeal(b) {
   const dx = 1 - b.x;
   const dy = 1 - b.y;
   return Math.sqrt(dx * dx + dy * dy);
-}
-
-function formatLibelle(variable, dateInser) {
-  if (!variable) return '';
-  if (!dateInser) return variable;
-  return `${variable} (${dateInser} mois)`;
 }

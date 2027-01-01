@@ -93,14 +93,16 @@ export function getDefinitionIndicateur(libelleIndicateur, cursus) {
   if (!cache || !libelleIndicateur || !cursus) return null;
 
   const norm = (s) => s.trim().toLowerCase();
-  const ciblage = norm(libelleIndicateur);
+  // Les titres de cards et de tableaux suffixent le délai : « … (18 mois) ».
+  const ciblage = norm(libelleIndicateur).replace(/\s*\(\d+ mois\)$/, '');
 
   // 1. Recherche dans la structure top-level `indicateurs` (Phase 10).
   //    Les clés sont les libellés API exacts. On compare en version
   //    normalisée pour rester souple face aux variations d'espace.
   const indicateurs = cache.indicateurs || {};
   for (const [cle, ind] of Object.entries(indicateurs)) {
-    if (norm(cle) === ciblage) {
+    // Clé = libellé API ; `libelle` = libellé affiché (peut différer).
+    if (norm(cle) === ciblage || norm(ind.libelle || '') === ciblage) {
       return ind.definition_courte || ind.definition_longue || null;
     }
   }

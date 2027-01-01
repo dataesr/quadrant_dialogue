@@ -13,15 +13,25 @@
 //     historiquement défini là.
 //   - QuadrantAnime.jsx (modale d'animation Phase 11b).
 
+// Libellés affichés différents du libellé API (`stats_quadrant.indicateur`),
+// qui reste la clé utilisée dans les requêtes et la méthodologie.
+const LIBELLES_AFFICHES = {
+  'Taux sortants en emploi stable': 'Part des emplois stables parmi les salariés',
+};
+
+export function libelleIndicateur(indicateur) {
+  return LIBELLES_AFFICHES[indicateur] || indicateur;
+}
+
 export function formatLibelle(variable, dateInser) {
   if (!variable) return '';
-  if (!dateInser) return variable;
-  return `${variable} (${dateInser} mois)`;
+  if (!dateInser) return libelleIndicateur(variable);
+  return `${libelleIndicateur(variable)} (${dateInser} mois)`;
 }
 
 export function formatLibelleAxe(variable, dateInser, population) {
   if (!variable) return '';
   if (!population) return formatLibelle(variable, dateInser);
-  if (!dateInser)  return `${variable} (${population})`;
-  return `${variable} à ${dateInser} mois (${population})`;
+  if (!dateInser)  return `${libelleIndicateur(variable)} (${population})`;
+  return `${libelleIndicateur(variable)} à ${dateInser} mois (${population})`;
 }

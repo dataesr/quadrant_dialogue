@@ -12,6 +12,7 @@
 // regroupements de cadrans DOIVENT rester alignés avec ceux de
 // QuadrantTable.jsx (constantes LIBELLES_CADRANS + SEMANTIQUE).
 
+import { formatLibelle as formatLibelleAxe } from './libelleAxe.js';
 import { LIBELLE_SOURCE, NOM_SOURCE_OUTIL, MENTION_DIFFUSION } from './constants.js';
 import { construireNomFichier } from './exportPng.js';
 import { chargerMethodologie } from '../data/methodologie.js';
@@ -760,12 +761,6 @@ function formatFiltresDisciplinaires(f) {
   if (f.discipline) parts.push(`Discipline = ${f.discipline}`);
   if (f.secteur)    parts.push(`Secteur = ${f.secteur}`);
   return parts.join(' · ');
-}
-
-function formatLibelleAxe(variable, dateInser) {
-  if (!variable) return '';
-  if (!dateInser) return variable;
-  return `${variable} (${dateInser} mois)`;
 }
 
 function formatDateTimeIso(d) {
