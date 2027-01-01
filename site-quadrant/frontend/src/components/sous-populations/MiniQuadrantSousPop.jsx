@@ -345,7 +345,7 @@ export default function MiniQuadrantSousPop({
             xScale={xScale}
             yScale={yScale}
             libelleX="Taux sortants en emploi salarié en France"
-            libelleY="Taux sortants en emploi stable"
+            libelleY="Part des emplois stables parmi les salariés"
           />
 
           <g clipPath="url(#msp-clip-bulles)">
