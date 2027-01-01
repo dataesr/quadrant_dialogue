@@ -109,7 +109,8 @@ export default function ModaleMethodologie({ open, onClose }) {
                 <SectionIndicateurs indicateurs={meth.indicateurs} />
               )}
 
-              {meth.salaires && <SectionSalaires salaires={meth.salaires} />}
+              {meth.insersup && <SectionTexte bloc={meth.insersup} />}
+              {meth.salaires && <SectionTexte bloc={meth.salaires} />}
 
               {Object.entries(meth.cursus || {}).map(([code, bloc]) => (
                 <section key={code}>
@@ -145,29 +146,42 @@ export default function ModaleMethodologie({ open, onClose }) {
   );
 }
 
-// Section « Salaires » (Phase 15.7) : texte SIES/InserSup complet.
+// Section de texte libre (« Insertion professionnelle », « Salaires »).
 // intro (paragraphes séparés par \n\n) → étapes de calcul (liste ordonnée)
-// → détails (paragraphes) → attribution discrète de la source.
-function SectionSalaires({ salaires }) {
+// → détails (paragraphes) → attribution discrète de la source, suivie d'un
+// lien externe optionnel `lien: { libelle, url }`.
+function SectionTexte({ bloc }) {
   const paras = (txt) => (txt || '').split('\n\n').filter(Boolean);
   return (
     <section>
-      <h3>{salaires.libelle || 'Salaires'}</h3>
-      {paras(salaires.intro).map((p, i) => (
+      <h3>{bloc.libelle}</h3>
+      {paras(bloc.intro).map((p, i) => (
         <p key={i}>{p}</p>
       ))}
-      {Array.isArray(salaires.etapes) && salaires.etapes.length > 0 && (
+      {Array.isArray(bloc.etapes) && bloc.etapes.length > 0 && (
         <ol className="liste-etapes-methodo">
-          {salaires.etapes.map((e, i) => (
+          {bloc.etapes.map((e, i) => (
             <li key={i}>{e}</li>
           ))}
         </ol>
       )}
-      {paras(salaires.details).map((p, i) => (
+      {paras(bloc.details).map((p, i) => (
         <p key={i}>{p}</p>
       ))}
-      {salaires.source && (
-        <p className="source-methodo">{salaires.source}</p>
+      {bloc.source && (
+        <p className="source-methodo">{bloc.source}</p>
+      )}
+      {bloc.lien?.url && (
+        <p>
+          <a
+            href={bloc.lien.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${bloc.lien.libelle} - nouvelle fenêtre`}
+          >
+            {bloc.lien.libelle}
+          </a>
+        </p>
       )}
     </section>
   );

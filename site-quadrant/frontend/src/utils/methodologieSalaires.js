@@ -12,6 +12,6 @@
 
 export const AIDE_SALAIRES =
   'Salaire mensuel net en équivalent temps plein, calculé à partir de la DSN. '
-  + 'Inclut les primes et indemnités. Exclut les emplois aidés (sauf contrats '
-  + 'aidés) et l’apprentissage. Salaires observés de 12 à 30 mois après la '
+  + 'Inclut les primes et indemnités. Exclut les rémunérations '
+  + 'liées au chômage et à l’apprentissage. Salaires observés de 12 à 30 mois après la '
   + 'diplomation. Médiane et quartiles affichés uniquement si au moins 20 salariés.';

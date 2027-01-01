@@ -88,10 +88,10 @@
       "libelle": "Taux de poursuivants",
       "cursus": ["licence_generale", "but", "master", "licence_pro"],
       "famille": "insertion",
-      "population_reference": "Diplômés sortants",
-      "definition_courte": "Part des diplômés sortants qui poursuivent des études dans l'enseignement supérieur.",
-      "definition_longue": "Indicateur calculé sur la population des diplômés sortants d'une année donnée. Le numérateur compte les diplômés qui se sont inscrits dans une autre formation de l'enseignement supérieur après leur diplôme. Le dénominateur est l'ensemble des diplômés sortants.",
-      "formule": "Diplômés sortants qui poursuivent / Diplômés sortants"
+      "population_reference": "Diplômés",
+      "definition_courte": "Part des diplômés qui poursuivent des études au cours des deux années suivant leur diplôme.",
+      "definition_longue": "Indicateur calculé sur la population des diplômés d'une année donnée. Le numérateur compte les diplômés qui poursuivent des études, y compris en apprentissage, au cours des deux années suivant leur diplôme. Le dénominateur est l'ensemble des diplômés, qu'ils poursuivent des études ou non. Les diplômés qui ne poursuivent pas d'études sont les sortants, sur lesquels portent les autres indicateurs d'insertion.",
+      "formule": "Diplômés qui poursuivent / Diplômés"
     },
     "Taux sortants en emploi salarié en France": {
       "libelle": "Taux sortants en emploi salarié en France",
@@ -128,6 +128,15 @@
       "definition_courte": "Part des sortants en emploi salarié en France qui sont en situation de cadre au moment de l'observation.",
       "definition_longue": "Indicateur calculé sur la population des sortants en emploi salarié en France. Le numérateur compte les diplômés en situation de cadre au moment de l'observation. Le dénominateur est l'ensemble des sortants en emploi salarié en France. Le moment de l'observation est sélectionné par l'utilisateur via le filtre « Situation à » (6, 12, 18, 24 ou 30 mois après la sortie de la formation). Note de vigilance : pour la promotion 2025, le niveau est nettement plus bas que pour les précédentes ; la comparaison entre promotions demande de la prudence.",
       "formule": "Sortants cadres / Sortants en emploi salarié en France"
+    }
+  },
+  "insersup": {
+    "libelle": "Insertion professionnelle : source et définitions",
+    "intro": "InserSup est un système d'information du SIES (Service de l'information et des études statistiques) qui mesure l'insertion professionnelle des sortants de l'enseignement supérieur. Il rapproche les fichiers de suivi des étudiants de deux sources sur l'emploi : la déclaration sociale nominative (DSN, transmise par la Dares) pour l'emploi salarié et la base non-salariés (BNS, produite par l'Insee) pour l'emploi non salarié.\n\nLes sortants sont les étudiants de moins de 30 ans en dernière année de formation qui ne poursuivent pas d'études au cours des deux années suivantes. Les salariés en contrat d'apprentissage sont considérés comme poursuivant des études ; ceux en contrat de professionnalisation sont considérés comme étant en emploi. Le service civique est considéré comme un emploi. À 6 mois, les stagiaires tardifs sont exclus de l'effectif des sortants.\n\nPour une promotion diplômée l'année N, la situation est observée à dates fixes : en décembre N (6 mois), juin N+1 (12 mois), décembre N+1 (18 mois), juin N+2 (24 mois) et décembre N+2 (30 mois). Les diplomations s'étalant de juin à la fin de l'année, « 6 mois » est une commodité de langage.\n\nUne personne qui cumule un emploi salarié et un emploi non salarié n'est comptée qu'une seule fois, au titre de son emploi principal, déterminé en comparant les revenus des deux activités.\n\nSur l'open data du ministère, les données d'une mention de moins de 20 sortants sont cumulées avec celles de la promotion précédente. Ce cumul n'est pas appliqué dans Quadrant : chaque millésime porte sur une seule promotion. Les valeurs peuvent donc différer de celles de l'open data.",
+    "source": "Source : SIES — InserSup (décembre 2026).",
+    "lien": {
+      "libelle": "Consulter la note méthodologique InserSup (PDF)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-insersup/attachments/note_methodologique_insersuppdf"
     }
   },
   "salaires": {
