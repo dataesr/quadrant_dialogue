@@ -146,7 +146,8 @@ $colonnesEffectifs = "
     nb_sortants,
     nb_sortants_emploi_sal_fr,
     nb_sortants_emploi_non_sal,
-    nb_sortants_emploi_stable
+    nb_sortants_emploi_stable,
+    nb_cadres
 ";
 
 $mentionsAgregees = [];   // mode établissement : [{diplom, libelle_intitule}, ...]
@@ -232,7 +233,10 @@ if (!$modeEtab) {
                SUM(nb_sortants)               AS nb_sortants,
                SUM(nb_sortants_emploi_sal_fr) AS nb_sortants_emploi_sal_fr,
                SUM(nb_sortants_emploi_non_sal) AS nb_sortants_emploi_non_sal,
-               SUM(nb_sortants_emploi_stable) AS nb_sortants_emploi_stable
+               SUM(nb_sortants_emploi_stable) AS nb_sortants_emploi_stable,
+               SUM(nb_cadres)                 AS nb_cadres,
+               SUM(CASE WHEN nb_cadres IS NOT NULL
+                        THEN nb_sortants_emploi_sal_fr END) AS nb_base_cadres
         FROM stats_sous_populations
         WHERE id_paysage = :id_paysage
           AND millesime = :millesime
@@ -394,11 +398,13 @@ foreach ($dureesDisponibles as $d) {
             'taux_emploi_sal_fr' => $ind['taux_emploi_sal_fr'],
             'taux_emploi_non_sal' => $ind['taux_emploi_non_sal'],
             'taux_emploi_stable' => $ind['taux_emploi_stable'],
+            'part_cadres'        => $ind['part_cadres'],
             'diffusable'         => $ind['diffusable'],
             'ecart_taux_poursuivants'  => ecart($ind['taux_poursuivants'],  $reference['taux_poursuivants']),
             'ecart_taux_emploi_sal_fr' => ecart($ind['taux_emploi_sal_fr'], $reference['taux_emploi_sal_fr']),
             'ecart_taux_emploi_non_sal' => ecart($ind['taux_emploi_non_sal'], $reference['taux_emploi_non_sal']),
             'ecart_taux_emploi_stable' => ecart($ind['taux_emploi_stable'], $reference['taux_emploi_stable']),
+            'ecart_part_cadres' => ecart($ind['part_cadres'], $reference['part_cadres']),
         ];
     }
 
@@ -519,6 +525,10 @@ function cleSousPopulation(string $od, string $genre, string $nat, string $reg):
  *    seuil) — dénominateur aligné sur la livraison InserSup de déc. 2026.
  *    Numérateur plafonné au dénominateur, comme dans stats_quadrant : il
  *    peut inclure des non-salariés et dépasser l'effectif salarié.
+ *  - part_cadres        = nb_cadres / nb_sortants_emploi_sal_fr (même
+ *    seuil que taux_emploi_stable ; nb_cadres est décimal en BDD). En
+ *    mode établissement, les mentions sans nb_cadres (NULL) sont exclues
+ *    du dénominateur (nb_base_cadres) pour ne pas sous-estimer la part.
  *  - diffusable         = nb_etudiants >= seuil (drapeau d'ensemble de
  *    la ligne, centré entrants)
  *
@@ -535,6 +545,7 @@ function construireIndicateurs(?array $row, int $seuil): array
             'taux_emploi_sal_fr' => null,
             'taux_emploi_non_sal' => null,
             'taux_emploi_stable' => null,
+            'part_cadres'        => null,
             'diffusable'         => false,
         ];
     }
@@ -546,6 +557,8 @@ function construireIndicateurs(?array $row, int $seuil): array
     // NULL = indicateur non disponible pour cette période, à ne pas confondre avec 0.
     $nbNonSal    = $row['nb_sortants_emploi_non_sal'] !== null ? (int)$row['nb_sortants_emploi_non_sal'] : null;
     $nbStable    = $row['nb_sortants_emploi_stable']  !== null ? (int)$row['nb_sortants_emploi_stable']  : 0;
+    $nbCadres    = $row['nb_cadres'] !== null ? (float)$row['nb_cadres'] : null;
+    $nbBaseCadres = (int)($row['nb_base_cadres'] ?? $nbSalFr);
 
     $diffusableEntrants = $nbEtudiants >= $seuil;
     $diffusableSortants = $nbSortants  >= $seuil;
@@ -559,6 +572,7 @@ function construireIndicateurs(?array $row, int $seuil): array
         'taux_emploi_sal_fr' => $diffusableSortants && $nbSortants > 0 ? round($nbSalFr / $nbSortants, 3) : null,
         'taux_emploi_non_sal' => $nbNonSal !== null && $diffusableSortants && $nbSortants > 0 ? round($nbNonSal / $nbSortants, 3) : null,
         'taux_emploi_stable' => $diffusableSalFr && $nbSalFr > 0 ? round(min($nbStable, $nbSalFr) / $nbSalFr, 3) : null,
+        'part_cadres'        => $nbCadres !== null && $nbBaseCadres >= $seuil && $nbBaseCadres > 0 ? round($nbCadres / $nbBaseCadres, 3) : null,
         'diffusable'         => $diffusableEntrants,
     ];
 }

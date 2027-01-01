@@ -22,10 +22,11 @@ const COLONNES_EMPLOI = [
   { cle: 'taux_emploi_sal_fr',  ecart: 'ecart_taux_emploi_sal_fr',  libelle: 'Taux emploi sal. FR',  indicateur: 'Taux sortants en emploi salarié en France' },
   { cle: 'taux_emploi_non_sal', ecart: 'ecart_taux_emploi_non_sal', libelle: 'Taux emploi non sal.', indicateur: 'Taux sortants en emploi non salarié' },
   { cle: 'taux_emploi_stable',  ecart: 'ecart_taux_emploi_stable',  libelle: 'Taux emploi stable',  indicateur: 'Taux sortants en emploi stable' },
+  { cle: 'part_cadres',         ecart: 'ecart_part_cadres',         libelle: 'Part de cadres',      indicateur: 'Part de cadres' },
 ];
 const INDICATEUR_POURSUIVANTS = 'Taux de poursuivants';
 
-// Colonnes : Sous-population + Effectif + Sortants + 3 taux emploi + Taux poursuivants.
+// Colonnes : Sous-population + Effectif + Sortants + 4 indicateurs d'emploi + Taux poursuivants.
 const NB_COLONNES = 3 + COLONNES_EMPLOI.length + 1;
 
 // Intitulés de colonnes, réutilisés pour le rappel d'en-tête au début de
